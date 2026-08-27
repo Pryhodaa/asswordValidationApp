@@ -1,0 +1,101 @@
+﻿@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Багатошарова перевірка пароля</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background-color: #1e1e2e;
+            color: #cdd6f4;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .card {
+            background: #181825;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+            width: 380px;
+        }
+        h2 { text-align: center; margin-bottom: 20px; color: #89b4fa; }
+        input[type="password"] {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 15px;
+            border: 1px solid #45475a;
+            border-radius: 6px;
+            background: #313244;
+            color: #fff;
+            box-sizing: border-box;
+            font-size: 16px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #89b4fa;
+            color: #11111b;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        button:hover { background: #b4befe; }
+        #result { margin-top: 20px; }
+        .success { color: #a6e3a1; font-weight: bold; }
+        .error { color: #f38ba8; margin-bottom: 5px; }
+        ul { padding-left: 20px; margin: 5px 0; }
+    </style>
+</head>
+<body>
+
+    <div class="card">
+        <h2>Перевірка пароля</h2>
+        <input type="password" id="passwordInput" placeholder="Введіть ваш пароль..." />
+        <button onclick="checkPassword()">Перевірити</button>
+
+        <div id="result"></div>
+    </div>
+
+    <script>
+        async function checkPassword() {
+            const password = document.getElementById('passwordInput').value;
+            const resultDiv = document.getElementById('result');
+            resultDiv.innerHTML = 'Завантаження...';
+
+            try {
+                const response = await fetch('/Home/CheckPassword', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(password)
+                });
+
+                const data = await response.json();
+
+                if (data.isValid) {
+                    resultDiv.innerHTML = '<p class="success"> Status: ОК (Пароль пройшов усі шари!)</p>';
+                } else {
+                    let html = '<p style="color: #f38ba8; font-weight: bold;">Знайдено помилки:</p><ul>';
+                    data.errors.forEach(err => {
+                        html += `<li class="error">${err}</li>`;
+                    });
+                    html += '</ul>';
+                    resultDiv.innerHTML = html;
+                }
+            } catch (e) {
+                resultDiv.innerHTML = '<p class="error">Помилка запиту до сервера</p>';
+            }
+        }
+    </script>
+
+</body>
+</html>
